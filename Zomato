@@ -1,0 +1,77 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+dataframe = pd.read_csv("/storage/emulated/0/Download/Zomato-data-.csv")
+
+def handleRate(value):
+    value = str(value).split('/')
+    return float(value[0])
+
+dataframe['rate'] = dataframe['rate'].apply(handleRate)
+
+print(dataframe.head())
+dataframe.info()
+print(dataframe.isnull().sum())
+
+# 1. Count of restaurant types
+plt.figure(figsize=(10,5))
+sns.countplot(x=dataframe['listed_in(type)'])
+plt.xticks(rotation=45)
+plt.xlabel("Type of restaurant")
+plt.title("Count of Restaurants by Type")
+plt.show()
+
+# 2. Votes by restaurant type
+plt.figure(figsize=(10,5))
+grouped_data = dataframe.groupby('listed_in(type)')['votes'].sum()
+result = pd.DataFrame({'votes': grouped_data})
+plt.plot(result, c='green', marker='o')
+plt.xticks(rotation=45)
+plt.xlabel('Type of restaurant')
+plt.ylabel('Votes')
+plt.title("Total Votes by Restaurant Type")
+plt.show()
+
+# 3. Restaurant with max votes
+max_votes = dataframe['votes'].max()
+restaurant_with_max_votes = dataframe.loc[dataframe['votes'] == max_votes, 'name']
+print('Restaurant(s) with the maximum votes:')
+print(restaurant_with_max_votes)
+
+# 4. Online order distribution
+plt.figure(figsize=(6,4))
+sns.countplot(x=dataframe['online_order'])
+plt.title("Online Order Availability")
+plt.show()
+
+# 5. Ratings distribution
+plt.figure(figsize=(8,5))
+plt.hist(dataframe['rate'], bins=5)
+plt.title('Ratings Distribution')
+plt.xlabel("Rating")
+plt.ylabel("Count")
+plt.show()
+
+# 6. Cost for two
+plt.figure(figsize=(10,5))
+sns.countplot(x=dataframe['approx_cost(for two people)'])
+plt.xticks(rotation=45)
+plt.title("Cost for Two People")
+plt.show()
+
+# 7. Boxplot: Rating vs Online Order
+plt.figure(figsize = (6,6))
+sns.boxplot(x = 'online_order', y = 'rate', data = dataframe)
+plt.title("Rating vs Online Order")
+plt.show()
+
+# 8. Heatmap
+pivot_table = dataframe.pivot_table(index='listed_in(type)', columns='online_order', aggfunc='size', fill_value=0)
+plt.figure(figsize=(8,6))
+sns.heatmap(pivot_table, annot=True, cmap='YlGnBu', fmt='d')
+plt.title('Heatmap: Type vs Online Order')
+plt.xlabel('Online Order')
+plt.ylabel('Listed In (Type)')
+plt.show()
